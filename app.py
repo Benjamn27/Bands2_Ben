@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
-from model import db, Bands, Members, Albums, Memberships, Ownership, admin
+from model import db, Posts, Members, Albums, Memberships, Ownership, admin
 from flask_admin.contrib.sqla import ModelView
 import os
 
@@ -16,7 +16,7 @@ app.config.from_object(CONFIG_TYPE)
 db.init_app(app)
 
 admin.init_app(app)
-admin.add_view(ModelView(Bands, db.session, category="Bands"))
+admin.add_view(ModelView(Posts, db.session, category="Posts"))
 admin.add_view(ModelView(Members, db.session, category="Members"))
 admin.add_view(ModelView(Albums, db.session, category="Albums"))
 
@@ -33,18 +33,17 @@ def index():
     return render_template('index.html')
 
 
-@app.route('/bands/add', methods=['GET', 'POST'])
-def add_band():
+@app.route('/posts/add', methods=['GET', 'POST'])
+def add_post():
     if request.method == 'POST':
-        new_band = Bands(
-            BandName=request.form['bandname'],
-            FormedYear=request.form['formedyear'],
-            HomeLocation=request.form['homelocation']
+        new_post = Posts(
+            PostTitle=request.form['posttitle'],
+            PostContent=request.form['postconent'],
         )
-        db.session.add(new_band)
+        db.session.add(new_post)
         db.session.commit()
         return redirect(url_for('index'))
-    return render_template('add_band.html')
+    return render_template('add_post.html')
 
 
 @app.route('/members/add', methods=['GET', 'POST'])
