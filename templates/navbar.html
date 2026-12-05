@@ -8,7 +8,7 @@
     height="32"
     src="{{url_for('static', filename='logo.png')}}"
   />
-  <span class="fs-4">Bands 2</span>
+  <span class="fs-4">Ben's Blogs</span>
 </a>
 <ul class="nav nav-pills">
   <li class="nav-item">
@@ -22,7 +22,7 @@
       data-bs-toggle="dropdown"
       aria-expanded="false"
     >
-      Bands
+      Posts
     </a>
     <ul class="dropdown-menu">
       <li>
@@ -32,57 +32,11 @@
         <hr class="dropdown-divider" />
       </li>
       <li>
-        <a class="dropdown-item" href="{{url_for('add_band')}}">Add a Band</a>
+        <a class="dropdown-item" href="{{url_for('add_band')}}">Add a Post</a>
       </li>
     </ul>
   </li>
-  <li class="nav-item dropdown">
-    <a
-      class="nav-link dropdown-toggle"
-      href="#"
-      role="button"
-      data-bs-toggle="dropdown"
-      aria-expanded="false"
-    >
-      Albums
-    </a>
-    <ul class="dropdown-menu">
-      <li>
-        <a class="dropdown-item" href="{{url_for('add_album')}}"
-          >Add an Album</a
-        >
-      </li>
-      <li>
-        <a class="dropdown-item" href="{{url_for('add_ownership')}}"
-          >Add an Album Ownership</a
-        >
-      </li>
-    </ul>
-  </li>
-  <li class="nav-item dropdown">
-    <a
-      class="nav-link dropdown-toggle"
-      href="#"
-      role="button"
-      data-bs-toggle="dropdown"
-      aria-expanded="false"
-    >
-      Members
-    </a>
-    <ul class="dropdown-menu">
-      <li>
-        <a class="dropdown-item" href="{{url_for('add_member')}}"
-          >Add a Member</a
-        >
-      </li>
-      <li>
-        <a class="dropdown-item" href="{{url_for('add_membership')}}">
-          Add a Membership
-        </a>
-      </li>
-    </ul>
-  </li>
-  <li class="nav-item">
-    <a href="{{url_for('admin.index')}}" class="nav-link">Admin</a>
+    <li class="nav-item">
+    <a href="{{url_for('index')}}" class="nav-link" aria-current="page">Account</a>
   </li>
 </ul>
