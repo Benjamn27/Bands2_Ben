@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %} {{super()}} - Account Login {% endblock %}
+{% block content %}
+<h2>Account Login</h2>
+<form method="post" id="accountform">
+    <label>Username:</label><input type="text" name="accountname"><br>
+    <label>Password:</label><input type="text" name="accountpassword"><br>
+    <button type="submit">Login</button>
+</form>
+{% endblock %}

@@ -1,10 +1,16 @@
 {% extends "base.html" %}
-{% block title %} {{super()}} - Add Band {% endblock %}
+{% block title %} {{super()}} - Add Post {% endblock %}
 {% block content %}
 <h2>Add Post</h2>
 <form method="post" id="postForm">
-    <label>Topic:</label><input type="text" name="posttopic"><br>
-    <label>content:</label><input type="number" name="postcontent"><br>
-    <button type="submit">Save</button>
+    <label>Title:</label><input type="text" name="posttitle"><br>
+    <label>Content:</label><textarea
+      class="form-control"
+      name="postcontent"
+      id="postcontent"
+      rows="4"
+      placeholder="Write your post here"
+    ></textarea><br>
+    <button type="submit">Post</button>
 </form>
 {% endblock %}

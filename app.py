@@ -21,11 +21,6 @@ admin.add_view(ModelView(Comments, db.session, category="Comments"))
 admin.add_view(ModelView(Accounts, db.session, category="Accounts"))
 
 
-# ==========================
-# ROUTES
-# ==========================
-
-# Home page view
 
 
 @app.route('/')
@@ -38,7 +33,7 @@ def add_post():
     if request.method == 'POST':
         new_post = Posts(
             PostTitle=request.form['posttitle'],
-            PostContent=request.form['postconent'],
+            PostContent=request.form['postcontent'],
         )
         db.session.add(new_post)
         db.session.commit()
@@ -59,6 +54,30 @@ def add_comment():
         db.session.commit()
         return redirect(url_for('index'))
     return render_template('add_comment.html', posts=posts)
+
+@app.route('/account/create', methods=['GET', 'POST'])
+def create_account():
+    if request.method == 'POST':
+        new_account = Accounts(
+            AccountName=request.form['accountname'],
+            AccountPassword=request.form['accountpassword'],
+        )
+        db.session.add(new_account)
+        db.session.commit()
+        return redirect(url_for('index'))
+    return render_template('add_account.html')
+
+@app.route('/account/login', methods=['GET', 'POST'])
+def account_login():
+    if request.method == 'POST':
+        new_account = Accounts(
+            AccountName=request.form['accountname'],
+            AccountPassword=request.form['accountpassword'],
+        )
+        db.session.add(new_account)
+        db.session.commit()
+        return redirect(url_for('index'))
+    return render_template('account_login.html')
 
 
 # @app.route('/albums/add', methods=['GET', 'POST'])
