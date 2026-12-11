@@ -41,19 +41,18 @@ def add_post():
     return render_template('add_post.html')
 
 
-@app.route('/comment/add', methods=['GET', 'POST'])
-def add_comment():
-    posts = Posts.query.all()  # Students see querying with relationships
+@app.route('/comment/add/<int:id>', methods=['GET', 'POST'])
+def add_comment(id):
+    post = Posts.query.get_or_404(id)
     if request.method == 'POST':
         new_comment = Comments(
-            CommenterName=request.form['commentername'],
-            CommentContent=request.form['commentcontent'],
-            #BandID=request.form['bandid']
+            PostID = id,
+            CommentContent=request.form['commentcontent']
         )
         db.session.add(new_comment)
         db.session.commit()
         return redirect(url_for('index'))
-    return render_template('add_comment.html', posts=posts)
+    return render_template('add_comment.html', post=post)
 
 @app.route('/account/create', methods=['GET', 'POST'])
 def create_account():
@@ -79,6 +78,16 @@ def account_login():
         return redirect(url_for('index'))
     return render_template('account_login.html')
 
+@app.route('/posts/view')
+def view_all_posts():
+    posts = Posts.query.all()
+    return render_template('view_all_posts.html', posts=posts)
+
+@app.route('/posts/view/<int:id>')
+def view_post(id):
+    post = Posts.query.get_or_404(id)
+    return render_template('view_post.html', post=post)
+
 
 # @app.route('/albums/add', methods=['GET', 'POST'])
 # def add_album():
@@ -93,14 +102,6 @@ def account_login():
 #         return redirect(url_for('index'))
 #     return render_template('add_album.html', bands=bands)
 
-
-# # Create DB and tables if they don't exist
-# with app.app_context():
-#     db.create_all()
-
-# # Run the app if this file is launched via Python (instead of flask run --debug)
-# if __name__ == '__main__':
-#     app.run(debug=True)
 
 # @app.route('/memberships/add', methods=['GET','POST'])
 # def add_membership():
@@ -193,18 +194,9 @@ def account_login():
 #         error = f"Error deleting band: {e}"
 #         return redirect(url_for('view_by_band'))
 
-# @app.route('/members/view')
-# def view_by_member():
-#     members = Members.query.all()
-#     memberships = Memberships.query.all()
-#     return render_template('display_by_member.html', members=members,
-#     memberships=memberships)
 
-# @app.route('/members/view/<int:id>')
-# def view_member(id):
-#     member = Members.query.get_or_404(id)
-#     memberships = Memberships.query.all()
-#     return render_template('view_member.html', member=member, memberships=memberships)
+
+
 
 # @app.route('/ownership/add', methods=['GET','POST'])
 # def add_ownership():
@@ -262,3 +254,12 @@ def account_login():
 #     db.session.commit()
 #     # flash('Membership removed', 'success')
 #     return redirect(url_for('view_by_band'))
+
+
+# Create DB and tables if they don't exist
+with app.app_context():
+    db.create_all()
+
+# Run the app if this file is launched via Python (instead of flask run --debug)
+if __name__ == '__main__':
+    app.run(debug=True)

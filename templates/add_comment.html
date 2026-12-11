@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block title %} {{super()}} - Add Comment {% endblock %}
 {% block content %}
-<h2>Add Member</h2>
+<h2>Add Comment</h2>
 <form method="post" id="commentForm">
-    <label>Content:</label><input type="text" name="commentcontent"><br>
-
-
+    <label>Comment:</label><input type="text" name="commentcontent"><br>
     <button type="submit">Save</button>
 </form>
 {% endblock %}
