@@ -49,14 +49,17 @@
     </a>
     <ul class="dropdown-menu">
       <li>
-        <a class="dropdown-item" href="{{url_for('create_account')}}">Create Account</a>
+        <a class="dropdown-item" href="{{url_for('register')}}">Create Account</a>
       </li>
       <li>
-        <a class="dropdown-item" href="{{url_for('account_login')}}">Login</a>
+        <a class="dropdown-item" href="{{url_for('login')}}">Login</a>
       </li>
       <li>
-        <a class="dropdown-item" href="{{url_for('add_post')}}">View Profile</a>
+        <a class="dropdown-item" href="{{url_for('dashboard')}}">View Profile</a>
       </li>
     </ul>
+  </li>
+    <li class="nav-item">
+    <a href="{{url_for('admin.index')}}" class="nav-link">Admin</a>
   </li>
 </ul>

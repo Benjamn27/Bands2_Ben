@@ -1,5 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
+from flask_login import UserMixin
+
 
 db = SQLAlchemy()
 
@@ -18,10 +20,9 @@ class Comments(db.Model):
     PostID = db.Column(db.Integer, db.ForeignKey('posts.PostID'), nullable=False)
     # CommenterName = db.Column(db.String(80), nullable=False)
     CommentContent = db.Column(db.String(80))
-    
 
-class Accounts(db.Model):
-    AccountID = db.Column(db.Integer, primary_key=True)
-    AccountName = db.Column(db.String(80), nullable=False)
-    AccountPassword = db.Column(db.String(80), nullable=False)
+class Users(db.Model, UserMixin):
+    id = db.Column(db.Integer, primary_key=True)
+    UserName = db.Column(db.String(20), nullable=False, unique=True)
+    UserPassword = db.Column(db.String(80), nullable=False)
 

@@ -1,9 +1,14 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, render_template_string
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
-from model import db, Posts, Comments, Accounts, admin
+from model import db, Posts, Comments, Users, admin
 from flask_admin.contrib.sqla import ModelView
 import os
+from flask_login import UserMixin, login_user, logout_user, login_required, LoginManager, current_user
+from flask_wtf import FlaskForm
+from wtforms import StringField, PasswordField, SubmitField
+from wtforms.validators import InputRequired, Length, ValidationError
+from flask_bcrypt import Bcrypt
 
 # Create our Flask app object
 app = Flask(__name__)
@@ -11,15 +16,41 @@ app = Flask(__name__)
 # Configure the flask app instance
 CONFIG_TYPE = os.getenv('CONFIG_TYPE', default='config.DevelopmentConfig')
 app.config.from_object(CONFIG_TYPE)
+bcrypt = Bcrypt(app)
 
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+
+@login_manager.user_loader
+def load_user(user_id):
+    return Users.query.get(int(user_id))
+
+class RegistrationForm(FlaskForm):
+    username = StringField(validators=[InputRequired(), Length(min=4, max=20)], render_kw={"placeholder": "Username"})
+    password = PasswordField(validators=[InputRequired(), Length(min=4, max=20)], render_kw={"placeholder": "Password"})
+    submit = SubmitField("Register")
+
+    def validate_username(self, username):
+        existing_user_username = Users.query.filter_by(UserName=username.data).first()
+        if existing_user_username:
+            raise ValidationError("That username already exists. Please choose a different one.")
+
+class LoginForm(FlaskForm):
+    username = StringField(validators=[InputRequired(), Length(min=4, max=20)], render_kw={"placeholder": "Username"})
+    password = PasswordField(validators=[InputRequired(), Length(min=4, max=20)], render_kw={"placeholder": "Password"})
+    submit = SubmitField("Login")
+
+
+
+        
 # Create an instance of SQLAlchemy as our db object
 db.init_app(app)
 
 admin.init_app(app)
 admin.add_view(ModelView(Posts, db.session, category="Posts"))
 admin.add_view(ModelView(Comments, db.session, category="Comments"))
-admin.add_view(ModelView(Accounts, db.session, category="Accounts"))
-
+admin.add_view(ModelView(Users, db.session, category="Users"))
 
 
 
@@ -31,12 +62,24 @@ def index():
 @app.route('/posts/add', methods=['GET', 'POST'])
 def add_post():
     if request.method == 'POST':
-        new_post = Posts(
-            PostTitle=request.form['posttitle'],
-            PostContent=request.form['postcontent'],
-        )
-        db.session.add(new_post)
-        db.session.commit()
+        postTitle=request.form['posttitle']
+        postContent=request.form['postcontent']
+        if not postContent or not postTitle:
+            error = "An issue prevented your post from posting. Please try again"
+            return render_template("add_post.html", error=error)   
+        try:
+            new_post = Posts(
+                PostTitle=postTitle,
+                PostContent=postContent,
+            )
+            db.session.add(new_post)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            error = "An issue prevented your post from posting. Please try again"
+            return render_template("add_post.html", error=error)
+
+
         return redirect(url_for('index'))
     return render_template('add_post.html')
 
@@ -45,38 +88,48 @@ def add_post():
 def add_comment(id):
     post = Posts.query.get_or_404(id)
     if request.method == 'POST':
-        new_comment = Comments(
-            PostID = id,
-            CommentContent=request.form['commentcontent']
-        )
-        db.session.add(new_comment)
-        db.session.commit()
+        postid = id
+        commentContent = request.form['commentcontent']
+        if not commentContent:
+            error = "An issue prevented your comment from posting. Please try again"
+            return render_template("add_comment.html", error=error)
+        try:
+            new_comment = Comments(
+                PostID = postid,
+                CommentContent= commentContent
+            )
+            db.session.add(new_comment)
+            db.session.commit()
+        except Exception as e:
+            error = "An issue prevented your comment from posting. Please try again"
+            return render_template("add_comment.html", error=error)
+        
         return redirect(url_for('index'))
     return render_template('add_comment.html', post=post)
 
-@app.route('/account/create', methods=['GET', 'POST'])
-def create_account():
-    if request.method == 'POST':
-        new_account = Accounts(
-            AccountName=request.form['accountname'],
-            AccountPassword=request.form['accountpassword'],
-        )
-        db.session.add(new_account)
-        db.session.commit()
-        return redirect(url_for('index'))
-    return render_template('add_account.html')
+# @app.route('/account/create', methods=['GET', 'POST'])
+# def create_account():
+#     if request.method == 'POST':
+#         new_account = Accounts(
+#             AccountName=request.form['accountname'],
+#             AccountPassword=request.form['accountpassword'],
+#         )
+#         db.session.add(new_account)
+#         db.session.commit()
+#         return redirect(url_for('index'))
+#     return render_template('add_account.html')
 
-@app.route('/account/login', methods=['GET', 'POST'])
-def account_login():
-    if request.method == 'POST':
-        new_account = Accounts(
-            AccountName=request.form['accountname'],
-            AccountPassword=request.form['accountpassword'],
-        )
-        db.session.add(new_account)
-        db.session.commit()
-        return redirect(url_for('index'))
-    return render_template('account_login.html')
+# @app.route('/account/login', methods=['GET', 'POST'])
+# def account_login():
+#     if request.method == 'POST':
+#         new_account = Accounts(
+#             AccountName=request.form['accountname'],
+#             AccountPassword=request.form['accountpassword'],
+#         )
+#         db.session.add(new_account)
+#         db.session.commit()
+#         return redirect(url_for('index'))
+#     return render_template('account_login.html')
 
 @app.route('/posts/view')
 def view_all_posts():
@@ -88,7 +141,40 @@ def view_post(id):
     post = Posts.query.get_or_404(id)
     return render_template('view_post.html', post=post)
 
+@app.route('/account/login', methods=['GET', 'POST'])
+def login():
+    form = LoginForm()
+    if form.validate_on_submit():
+        user = Users.query.filter_by(UserName=form.username.data).first()
+        if user and bcrypt.check_password_hash(user.UserPassword, form.password.data):
+            login_user(user)
+            return redirect(url_for('dashboard'))
+        else:
+            error = "Invalid username or password. Please try again."
+            return render_template('account_login.html', form=form, error=error)
+    return render_template('account_login.html', form=form)
 
+@app.route('/account/logout', methods=['GET', 'POST'])
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('index'))
+
+@app.route('/account/register', methods=['GET', 'POST'])
+def register():
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        hashed_password = bcrypt.generate_password_hash(form.password.data)
+        new_user = Users(UserName=form.username.data, UserPassword=hashed_password)
+        db.session.add(new_user)
+        db.session.commit()
+        return redirect(url_for('login'))
+    return render_template('add_account.html', form=form)
+
+@app.route('/account/dashboard', methods=['GET', 'POST'])
+@login_required
+def dashboard():
+    return render_template('account_dashboard.html')
 # @app.route('/albums/add', methods=['GET', 'POST'])
 # def add_album():
 #     bands = Bands.query.all()
