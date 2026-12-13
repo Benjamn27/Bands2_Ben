@@ -10,10 +10,8 @@ from wtforms import StringField, PasswordField, SubmitField
 from wtforms.validators import InputRequired, Length, ValidationError
 from flask_bcrypt import Bcrypt
 
-# Create our Flask app object
 app = Flask(__name__)
 
-# Configure the flask app instance
 CONFIG_TYPE = os.getenv('CONFIG_TYPE', default='config.DevelopmentConfig')
 app.config.from_object(CONFIG_TYPE)
 bcrypt = Bcrypt(app)
@@ -41,10 +39,6 @@ class LoginForm(FlaskForm):
     password = PasswordField(validators=[InputRequired(), Length(min=4, max=20)], render_kw={"placeholder": "Password"})
     submit = SubmitField("Login")
 
-
-
-        
-# Create an instance of SQLAlchemy as our db object
 db.init_app(app)
 
 admin.init_app(app)
@@ -89,7 +83,6 @@ def add_post():
 
         return redirect(url_for('view_post', id=new_post.PostID))
     return render_template('add_post.html')
-
 
 @app.route('/comment/add/<int:id>', methods=['GET', 'POST'])
 @login_required
@@ -177,162 +170,9 @@ def edit_post(id):
             return render_template('edit_post.html', post=post, error=error)
     return render_template('edit_post.html', post=post)
 
-# @app.route('/albums/add', methods=['GET', 'POST'])
-# def add_album():
-#     bands = Bands.query.all()
-#     if request.method == 'POST':
-#         new_album = Albums(
-#             AlbumTitle=request.form['albumtitle'],
-#             ReleaseYear=request.form['releaseyear'],
-#         )
-#         db.session.add(new_album)
-#         db.session.commit()
-#         return redirect(url_for('index'))
-#     return render_template('add_album.html', bands=bands)
 
-
-# @app.route('/memberships/add', methods=['GET','POST'])
-# def add_membership():
-#     bands = Bands.query.all()
-#     members = Members.query.all()
-#     if request.method == 'POST':
-#         try:
-#             membership = Memberships(
-#             BandID=request.form.get('bandid'),
-#             MemberID=request.form.get('memberid'),
-#             Role=request.form.get('role'),
-#             StartYear=request.form.get('startyear') or None,
-#             EndYear=request.form.get('endyear') or None
-#             )
-#             db.session.add(membership)
-#             db.session.commit()
-#             # flash('Membership assigned', 'success')
-#             return redirect(url_for('view_by_band'))
-#         except Exception as e:
-#             db.session.rollback()
-#             error = f"Error adding new membership: {e}"
-#             return render_template('add_membership.html', bands=bands, members=members,
-# error=error)
-#     return render_template('add_membership.html', bands=bands, members=members)
-
-# @app.route('/band/view')
-# def view_by_band():
-#     bands = Bands.query.all() 
-#     memberships = Memberships.query.all()
-#     return render_template('display_by_band.html', bands=bands, memberships=memberships)       
-
-# @app.route('/bands/view/<int:id>')
-# def view_band(id):
-#     band=Bands.query.get_or_404(id)
-#     memberships = Memberships.query.all()
-#     return render_template('view_band.html', band=band, memberships=memberships)
-
-# @app.route('/memberships/edit/<int:id>', methods=['GET','POST'])
-# def edit_memberships(id):
-#     membership = Memberships.query.get_or_404(id)
-#     bands = Bands.query.all()
-#     members = Members.query.all()
-#     if request.method == 'POST':
-#         membership.MembershipID = request.form.get('membership_id')
-#         membership.BandID = request.form.get('bandid')
-#         membership.MemberID = request.form.get('memberid')
-#         membership.Role = request.form.get('role')
-#         membership.StartYear = request.form.get('startyear') or None
-#         membership.EndYear = request.form.get('endyear') or None
-#         db.session.commit()
-#         # flash('Membership updated', 'success')
-#         return redirect(url_for('view_by_band'))
-#     return render_template('edit_membership.html', membership=membership, bands=bands, members=members)
-
-
-# @app.route('/memberships/delete/<int:id>')
-# def delete_membership(id):
-#     membership = Memberships.query.get_or_404(id)
-#     db.session.delete(membership)
-#     db.session.commit()
-#     # flash('Membership removed', 'success')
-#     return redirect(url_for('view_by_band'))
-
-
-
-# @app.route('/bands/delete/<int:band_id>')
-# def delete_band(band_id):
-#     band = Bands.query.get_or_404(band_id)
-#     try:
-#         db.session.delete(band)
-#         db.session.commit()
-#         return redirect(url_for('view_by_band'))
-#     except Exception as e:
-#         db.session.rollback()
-#         error = f"Error deleting band: {e}"
-#         return redirect(url_for('view_by_band'))
-
-
-
-
-
-# @app.route('/ownership/add', methods=['GET','POST'])
-# def add_ownership():
-#     bands = Bands.query.all()
-#     albums = Albums.query.all()
-#     if request.method == 'POST':
-#         try:
-#             ownership = Ownership(
-#             BandID=request.form.get('bandid'),
-#             AlbumID=request.form.get('albumid'),
-#             )
-#             db.session.add(ownership)
-#             db.session.commit()
-#             # flash('Membership assigned', 'success')
-#             return redirect(url_for('view_by_band'))
-#         except Exception as e:
-#             db.session.rollback()
-#             error = f"Error adding new ownership: {e}"
-#             return render_template('add_ownership.html', bands=bands, albums=albums,
-# error=error)
-#     return render_template('add_ownership.html', bands=bands, albums=albums)
-
-# @app.route('/albums/view')
-# def view_by_album():
-#     albums = Albums.query.all()
-#     ownerships = Ownership.query.all()
-#     return render_template('display_by_album.html', albums=albums,
-#     ownerships=ownerships)
-
-# @app.route('/albums/view/<int:id>')
-# def view_album(id):
-#     album = Albums.query.get_or_404(id)
-#     ownership = Ownership.query.all()
-#     return render_template('view_album.html', album=album, ownership=ownership)
-
-# @app.route('/ownership/edit/<int:id>', methods=['GET','POST'])
-# def edit_ownership(id):
-#     ownership = Ownership.query.get_or_404(id)
-#     bands = Bands.query.all()
-#     albums = Albums.query.all()
-#     if request.method == 'POST':
-#         ownership.OwnershipID = request.form.get('ownership_id')
-#         ownership.BandID = request.form.get('bandid')
-#         ownership.AlbumID = request.form.get('albumid')
-#         db.session.commit()
-#         # flash('Membership updated', 'success')
-#         return redirect(url_for('view_by_band'))
-#     return render_template('edit_ownership.html', ownership=ownership, bands=bands, albums=albums)
-
-
-# @app.route('/ownership/delete/<int:id>')
-# def delete_ownership(id):
-#     ownership = Ownership.query.get_or_404(id)
-#     db.session.delete(ownership)
-#     db.session.commit()
-#     # flash('Membership removed', 'success')
-#     return redirect(url_for('view_by_band'))
-
-
-# Create DB and tables if they don't exist
 with app.app_context():
     db.create_all()
 
-# Run the app if this file is launched via Python (instead of flask run --debug)
 if __name__ == '__main__':
     app.run(debug=True)

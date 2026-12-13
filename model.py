@@ -14,7 +14,6 @@ class Posts(db.Model):
     PostContent = db.Column(db.String(80), nullable=False)
     comments = db.relationship('Comments', backref='post', lazy=True)
     posterDetails = db.relationship('PosterDetails', backref='post', lazy=True)
-    #AccountName = db.relationship(db.Integer, db.ForeignKey('Accounts.AccountID'))
 
 class Comments(db.Model):
     CommentID = db.Column(db.Integer, primary_key=True)
