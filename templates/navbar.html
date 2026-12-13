@@ -59,7 +59,9 @@
       </li>
     </ul>
   </li>
+  {% if current_user.UserName == "Admin" %}
     <li class="nav-item">
-    <a href="{{url_for('admin.index')}}" class="nav-link">Admin</a>
-  </li>
+      <a href="{{url_for('admin.index')}}" class="nav-link">{{current_user.UserName}}</a>
+    </li>
+  {% endif %}
 </ul>

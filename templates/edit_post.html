@@ -1,17 +1,22 @@
 {% extends "base.html" %}
-{% block title %} {{super()}} - Add Band {% endblock %}
+{% block title %} {{super()}} - Edit Post {% endblock %}
 {% block content %}
-<h2>Add Band</h2>
-<form method="post" id="bandForm">
-    <input type="hidden" name="bandid" value="{{band.BandID}}">
-    <label>Name:</label><input type="text" name="bandname" value="{{band.BandName}}">
-    <br>
-    <label>Formed Year:</label><input type="number" name="formedyear"
-        value="{{band.FormedYear}}">
-    <br>
-    <label>Home Location:</label><input type="text" name="homelocation"
-        value="{{band.HomeLocation}}">
-    <br>
+<h2>Edit Post</h2>
+{% if error %}
+
+<p>{{error}}</p>
+
+{% endif %}
+<form method="post" id="postForm">
+    <input type="hidden" name="postid" value="{{post.PostID}}">
+    <label>{{current_user.UserName}}</label><br>
+    <label>Title:</label><input type="text" name="posttitle" value="{{post.PostTitle}}"><br>
+    <label>Content:</label><textarea
+        class="form-control"
+        name="postcontent"
+        id="postcontent"
+        rows="10"
+    >{{post.PostContent}}</textarea><br>
     <button type="submit">Save</button>
 </form>
 {% endblock %}

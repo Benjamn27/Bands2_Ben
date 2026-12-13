@@ -4,15 +4,17 @@
 {% if posts|length < 1 %}
 <p>No Posts Yet!</p>
 {% else %} {% for post in posts %}
-<section>
-  <h3>
-    <a href="{{url_for('view_post', id=post.PostID)}}"
-      >{{ post.PostTitle }}</a
-    >
-  </h3>
-  <p>By: User</p>
-
-  <h3>{{ post.PostContent }}</h3>
-</section>
-<hr />
+<div class="card mb-3">
+  <div class="card-body">
+    <h3>
+      <a href="{{url_for('view_post', id=post.PostID)}}"
+        >{{ post.PostTitle }}</a
+      >
+    </h3>
+    {% for pd in post.posterDetails %}
+    <p>By: {{ pd.PosterName }}</p>
+    {% endfor %}
+    <h3>{{ post.PostContent }}</h3>
+  </div>
+</div>
 {% endfor %} {% endif %} {% endblock %}

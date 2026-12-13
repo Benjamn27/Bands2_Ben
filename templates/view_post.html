@@ -5,14 +5,16 @@
     <div class="container my-5">
         <div class="band-focus p-5 text-center bg-body-secondary rounded-3">
             <h1 class="text-body-emphasis">{{ post.PostTitle }}</h1>
-            <h3>By: Poster</h3>
+            {% for pd in post.posterDetails %}
+            <h3>By: {{ pd.PosterName }}</h3>
+            {% endfor %}
             <p class="col-lg-8 mx-auto fs-5 text-muted">
 
             <h3>{{ post.PostContent }}</h3>
 
             {% for c in post.comments %}
                 
-                <a>User - {{c.CommentContent}}</a><br>
+                <a>{{c.CommenterName}} - {{c.CommentContent}}</a><br>
 
             {% else %}
             <em>No comments yet</em>

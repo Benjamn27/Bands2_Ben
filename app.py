@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, render_template_string
 from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
-from model import db, Posts, Comments, Users, admin
+from model import db, Posts, Comments, Users, PosterDetails, admin
 from flask_admin.contrib.sqla import ModelView
 import os
 from flask_login import UserMixin, login_user, logout_user, login_required, LoginManager, current_user
@@ -58,8 +58,8 @@ admin.add_view(ModelView(Users, db.session, category="Users"))
 def index():
     return render_template('index.html')
 
-
 @app.route('/posts/add', methods=['GET', 'POST'])
+@login_required
 def add_post():
     if request.method == 'POST':
         postTitle=request.form['posttitle']
@@ -74,17 +74,25 @@ def add_post():
             )
             db.session.add(new_post)
             db.session.commit()
+            new_poster_details = PosterDetails(
+                PostID=new_post.PostID,
+                PosterName=current_user.UserName
+            )
+            db.session.add(new_poster_details)
+            db.session.commit()
         except Exception as e:
             db.session.rollback()
             error = "An issue prevented your post from posting. Please try again"
             return render_template("add_post.html", error=error)
+        
 
 
-        return redirect(url_for('index'))
+        return redirect(url_for('view_post', id=new_post.PostID))
     return render_template('add_post.html')
 
 
 @app.route('/comment/add/<int:id>', methods=['GET', 'POST'])
+@login_required
 def add_comment(id):
     post = Posts.query.get_or_404(id)
     if request.method == 'POST':
@@ -96,7 +104,8 @@ def add_comment(id):
         try:
             new_comment = Comments(
                 PostID = postid,
-                CommentContent= commentContent
+                CommentContent= commentContent,
+                CommenterName = current_user.UserName
             )
             db.session.add(new_comment)
             db.session.commit()
@@ -104,32 +113,8 @@ def add_comment(id):
             error = "An issue prevented your comment from posting. Please try again"
             return render_template("add_comment.html", error=error)
         
-        return redirect(url_for('index'))
+        return redirect(url_for('view_post', id=postid))
     return render_template('add_comment.html', post=post)
-
-# @app.route('/account/create', methods=['GET', 'POST'])
-# def create_account():
-#     if request.method == 'POST':
-#         new_account = Accounts(
-#             AccountName=request.form['accountname'],
-#             AccountPassword=request.form['accountpassword'],
-#         )
-#         db.session.add(new_account)
-#         db.session.commit()
-#         return redirect(url_for('index'))
-#     return render_template('add_account.html')
-
-# @app.route('/account/login', methods=['GET', 'POST'])
-# def account_login():
-#     if request.method == 'POST':
-#         new_account = Accounts(
-#             AccountName=request.form['accountname'],
-#             AccountPassword=request.form['accountpassword'],
-#         )
-#         db.session.add(new_account)
-#         db.session.commit()
-#         return redirect(url_for('index'))
-#     return render_template('account_login.html')
 
 @app.route('/posts/view')
 def view_all_posts():
@@ -175,6 +160,23 @@ def register():
 @login_required
 def dashboard():
     return render_template('account_dashboard.html')
+
+@app.route('/posts/edit/<int:id>', methods=['GET', 'POST'])
+def edit_post(id):
+    post = Posts.query.get_or_404(id)
+    if request.method == 'POST':
+        try:
+            post.PostTitle = request.form.get('posttitle')
+            post.PostContent = request.form.get('postcontent')
+            db.session.add(post)
+            db.session.commit()
+            return redirect(url_for('view_all_posts'))
+        except Exception as e:
+            db.session.rollback()
+            error = "Error updating post: {e}"
+            return render_template('edit_post.html', post=post, error=error)
+    return render_template('edit_post.html', post=post)
+
 # @app.route('/albums/add', methods=['GET', 'POST'])
 # def add_album():
 #     bands = Bands.query.all()
@@ -251,22 +253,7 @@ def dashboard():
 #     # flash('Membership removed', 'success')
 #     return redirect(url_for('view_by_band'))
 
-# @app.route('/bands/edit/<int:band_id>')
-# def edit_band(band_id):
-#     band = Bands.query.get_or_404(band_id)
-#     if request.method == 'POST':
-#         try:
-#             band.Name = request.form.get('bandname')
-#             band.FormedYear = request.form.get('formedyear')
-#             band.HomeLocation = request.form.get('homelocation')
-#             db.session.add(band)
-#             db.session.commit()
-#             return redirect(url_for('view_by_band'))
-#         except Exception as e:
-#             db.session.rollback()
-#             error = f"Error updating band: {e}"
-#             return render_template('edit_band.html', band=band, error=error)
-#     return render_template('edit_band.html', band=band)
+
 
 # @app.route('/bands/delete/<int:band_id>')
 # def delete_band(band_id):
